@@ -114,6 +114,14 @@
   .videos video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:24px;background:var(--rosa-claro);display:block}
   @media (max-width:760px){.videos{grid-template-columns:repeat(2,1fr);gap:12px}}
 
+  /* Depoimentos */
+  .depos{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;max-width:920px;margin:0 auto}
+  .depo{background:#fff;border-radius:var(--raio);padding:30px 28px 24px;box-shadow:var(--sombra);position:relative}
+  .depo::before{content:"\201C";position:absolute;top:-6px;left:20px;font-family:Fredoka,sans-serif;font-size:4.5rem;line-height:1;color:var(--rosa)}
+  .depo blockquote{font-size:1.08rem;margin-bottom:14px}
+  .depo figcaption{color:var(--texto-suave);font-weight:700;font-size:.92rem}
+  @media (max-width:760px){.depos{grid-template-columns:1fr}}
+
   /* Como funciona */
   .passos{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;counter-reset:p}
   .passo{text-align:center;padding:10px 16px}
@@ -188,6 +196,7 @@
       <li><a href="#sobre">A Enice</a></li>
       <li><a href="#servico">Serviços</a></li>
       <li><a href="#trabalhos">Trabalhos</a></li>
+      <li><a href="#depoimentos">Depoimentos</a></li>
       <li><a href="#contato">Contato</a></li>
     </ul>
     <!-- TROCAR: número do WhatsApp (só números, com 55 + DDD) -->
@@ -291,6 +300,22 @@
         <video class="rev" src="fotos/video2.mp4" poster="fotos/video2-capa.jpg" muted loop playsinline autoplay preload="none" aria-label="Lulu marrom depois da tosa"></video>
         <video class="rev" src="fotos/video3.mp4" poster="fotos/video3-capa.jpg" muted loop playsinline autoplay preload="none" aria-label="Spitz branco com bandana de Páscoa"></video>
         <video class="rev" src="fotos/video4.mp4" poster="fotos/video4-capa.jpg" muted loop playsinline autoplay preload="none" aria-label="Cachorrinha com laço azul, perfeitinha"></video>
+      </div>
+    </div>
+  </section>
+
+  <section id="depoimentos">
+    <div class="wrap">
+      <div class="titulo rev">
+        <small>Depoimentos</small>
+        <h2>Quem já veio, aprovou</h2>
+        <p>Recados que as tutoras mandaram para a Enice no WhatsApp depois da tosa.</p>
+      </div>
+      <div class="depos">
+        <figure class="depo rev"><blockquote>Ficaram muito bonitinhos! Seu trabalho é um trabalho de excelência. Parabéns e muito obrigada.</blockquote><figcaption>Tutora atendida pela Lilopets 🐶🐶</figcaption></figure>
+        <figure class="depo rev"><blockquote>Nossa, ficou bom, hein! Brigada. Ela deu muito trabalho, é difícil pra mexer com ela: ela chora, ela quer morder…</blockquote><figcaption>Tutora atendida pela Lilopets 🐕</figcaption></figure>
+        <figure class="depo rev"><blockquote>Ficou ótimo esse negócio que cê passou! Ficou bem branquinha. As patinhas dela tavam encardidas da poeira.</blockquote><figcaption>Tutora atendida pela Lilopets 🤍</figcaption></figure>
+        <figure class="depo rev"><blockquote>Ficou ótima, linda! Muito obrigada.</blockquote><figcaption>Tutora atendida pela Lilopets 🤩</figcaption></figure>
       </div>
     </div>
   </section>
