@@ -476,7 +476,7 @@ Regras:
   function mostrarLista() {
     const so = $('#soGratis').checked;
     const l = listaCache.filter(m => !so || m.gratis).sort((a, b) => b.criado - a.criado);
-    $('#listaModelos').innerHTML = l.map(m => `<option value="${m.id}">${m.gratis ? '🆓 ' : ''}${m.nome}</option>`).join('');
+    $('#listaModelos').replaceChildren(...l.map(m => new Option((m.gratis ? '🆓 ' : '') + m.nome, m.id)));
     const atual = $('#modelo').value;
     if (atual && l.some(m => m.id === atual)) $('#listaModelos').value = atual;
     else { const p = so ? (l[0] && l[0].id) : IA.escolherPadrao(l, IA.FORNECEDORES[$('#fornecedor').value].prefer); if (p) { $('#listaModelos').value = p; $('#modelo').value = p; } }
