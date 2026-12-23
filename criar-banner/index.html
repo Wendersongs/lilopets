@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Criar banner · Lillopets</title>
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<style>
+  @font-face{font-family:'Fredoka';font-weight:300 700;src:url('fontes/Fredoka.woff2') format('woff2')}
+  @font-face{font-family:'Nunito';font-weight:200 1000;src:url('fontes/Nunito.woff2') format('woff2')}
+  @font-face{font-family:'Pacifico';font-weight:400;src:url('fontes/Pacifico.woff2') format('woff2')}
+  @font-face{font-family:'Playfair';font-weight:900;src:url('fontes/Playfair-900.woff2') format('woff2')}
+  @font-face{font-family:'Lobster';font-weight:400;src:url('fontes/Lobster.woff2') format('woff2')}
+  :root{--rosa:#F2789F;--rosa-esc:#D9577F;--verde:#0F4C4F;--creme:#FFF8F3;--texto:#3c2a2d;--suave:#7A6266;--linha:#f0d9df}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Nunito,system-ui,sans-serif;background:var(--creme);color:var(--texto);line-height:1.45}
+  header{background:var(--verde);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:5}
+  header h1{font-family:Fredoka;font-size:1.25rem;font-weight:600}
+  header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700}
+  main{max-width:1100px;margin:0 auto;padding:14px;display:grid;gap:16px}
+  @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 420px;align-items:start}#lado{position:sticky;top:70px}}
+  .preview{background:#fff;border-radius:18px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+  canvas#card{width:100%;height:auto;display:block;border-radius:10px;touch-action:manipulation}
+  .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  button{cursor:pointer}
+  .btn{flex:1;min-width:120px;border:0;border-radius:14px;padding:13px 14px;font:700 1rem Nunito;background:var(--rosa);color:#fff}
+  .btn.zap{background:#25D366}.btn.cinza{background:#ece3e5;color:var(--texto);flex:0 1 auto;min-width:0}
+  .caixa{background:#fff;border-radius:18px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.06);margin-bottom:14px}
+  .caixa h2{font-family:Fredoka;font-weight:600;font-size:1.1rem;margin-bottom:8px}
+  #log{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+  .msg{padding:9px 12px;border-radius:14px;max-width:92%;white-space:pre-wrap;font-size:.95rem}
+  .msg.eu{align-self:flex-end;background:#FFE4EC}
+  .msg.ia{align-self:flex-start;background:#E6F4F1}
+  .msg.erro{align-self:flex-start;background:#FDE2E2;color:#8a1f1f}
+  .msg button{margin-top:6px;border:0;border-radius:10px;padding:7px 10px;font:700 .9rem Nunito;background:var(--verde);color:#fff}
+  .fala{display:flex;gap:8px;align-items:flex-end}
+  .fala textarea{flex:1;min-height:52px;max-height:160px;resize:vertical;border:2px solid var(--linha);border-radius:14px;padding:10px;font:1rem Nunito}
+  .redondo{width:52px;height:52px;border-radius:50%;border:0;font-size:1.4rem;background:var(--verde);color:#fff;flex:none}
+  .redondo.gravando{background:#E5484D;animation:pulsa 1s infinite}
+  @keyframes pulsa{50%{transform:scale(1.08)}}
+  .dica{font-size:.85rem;color:var(--suave);margin-top:6px}
+  .camada{border-top:1px solid var(--linha);padding:10px 0}
+  .camada:first-of-type{border-top:0}
+  .camada>label{display:flex;gap:10px;align-items:center;font-weight:800;cursor:pointer}
+  .camada>label input{width:22px;height:22px;accent-color:var(--rosa)}
+  .painel{display:none;padding:10px 0 0 32px;gap:8px}
+  .camada.aberta .painel{display:grid}
+  .painel label{font-size:.85rem;font-weight:700;color:var(--suave);display:grid;gap:3px}
+  .painel input[type=text],.painel input[type=month],.painel input[type=password],.painel select,.painel input[type=url]{border:2px solid var(--linha);border-radius:10px;padding:8px;font:1rem Nunito;width:100%;color:var(--texto)}
+  .linha2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .slot{border:2px dashed var(--linha);border-radius:12px;padding:8px;display:grid;gap:6px}
+  .galeria{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+  .galeria img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:3px solid transparent;flex:none;cursor:pointer}
+  .galeria img.sel{border-color:var(--rosa)}
+  details summary{font-weight:800;cursor:pointer}
+  .tutorial{font-size:.92rem;display:grid;gap:8px;margin-top:8px}
+  .tutorial ol{padding-left:20px;display:grid;gap:4px}
+  .tag{display:inline-block;background:#E6F4F1;border-radius:8px;padding:1px 7px;font-size:.8rem;font-weight:800}
+  .exemplos{margin-top:10px}
+  #exemplos{display:grid;gap:6px;margin-top:8px}
+  #exemplos button{text-align:left;border:2px solid var(--linha);background:#fff;border-radius:12px;padding:9px 11px;font:.92rem Nunito;color:var(--texto)}
+  .estado-ia{font-size:.85rem;color:var(--suave)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🐾 Criar banner · Lillopets</h1>
+  <button id="abrirIA" type="button">⚙️ IA</button>
+</header>
+<main>
+  <section class="preview">
+    <canvas id="card" width="1080" height="1350" aria-label="Prévia do banner"></canvas>
+    <p class="dica" id="dicaDias" hidden>Toque num dia do calendário para mudar: livre → fechado → a confirmar → livre.</p>
+    <div class="acoes">
+      <button class="btn zap" id="compartilhar" type="button">📲 Enviar no WhatsApp</button>
+      <button class="btn" id="baixar" type="button">⬇️ Baixar imagem</button>
+      <button class="btn cinza" id="desfazer" type="button">↩️ Desfazer</button>
+      <button class="btn cinza" id="padrao" type="button">Voltar ao padrão</button>
+    </div>
+  </section>
+
+  <div id="lado">
+    <section class="caixa">
+      <h2>💬 Fale o que quer mudar</h2>
+      <div id="log"></div>
+      <div class="fala">
+        <textarea id="pedido" placeholder="Ex.: muda para janeiro e fecha os dias 1, 2 e 10"></textarea>
+        <button class="redondo" id="mic" type="button" title="Falar">🎤</button>
+        <button class="redondo" id="enviar" type="button" title="Enviar">➤</button>
+      </div>
+      <p class="estado-ia" id="estadoIA"></p>
+      <details class="exemplos">
+        <summary>💡 Exemplos de pedidos (toque para usar)</summary>
+        <div id="exemplos"></div>
+      </details>
+    </section>
+
+    <section class="caixa">
+      <h2>🧩 Camadas</h2>
+      <p class="dica" style="margin:-4px 0 6px">Marque só o que quer alterar. O que não estiver marcado fica como está, nem a IA mexe.</p>
+
+      <div class="camada" data-camada="fotos">
+        <label><input type="checkbox"> Quero alterar as fotos</label>
+        <div class="painel">
+          <label>Trazer fotos do celular <input type="file" id="upload" accept="image/*" multiple></label>
+          <div id="slots"></div>
+        </div>
+      </div>
+
+      <div class="camada" data-camada="telefone">
+        <label><input type="checkbox"> Quero alterar o telefone</label>
+        <div class="painel">
+          <label>Número <input type="text" data-campo="telefone.numero" inputmode="tel"></label>
+          <div class="linha2">
+            <label>Texto linha 1 <input type="text" data-campo="telefone.linha1"></label>
+            <label>Texto linha 2 <input type="text" data-campo="telefone.linha2"></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="camada" data-camada="calendario">
+        <label><input type="checkbox"> Quero alterar o calendário (mês e datas)</label>
+        <div class="painel">
+          <label>Mês <input type="month" id="mes"></label>
+          <p class="dica">Toque nos dias direto no card para fechar ou abrir.</p>
+          <div class="linha2">
+            <button class="btn cinza" type="button" id="abrirTodos">Abrir todos</button>
+            <button class="btn cinza" type="button" id="fecharDomingos">Fechar domingos</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="camada" data-camada="carimbo">
+        <label><input type="checkbox"> Quero alterar o carimbo</label>
+        <div class="painel">
+          <label style="display:flex;gap:8px;align-items:center;color:var(--texto)"><input type="checkbox" data-campo="carimbo.ativo"> Mostrar carimbo</label>
+          <div class="linha2">
+            <label>Linha grande <input type="text" data-campo="carimbo.linha1"></label>
+            <label>Linha pequena <input type="text" data-campo="carimbo.linha2"></label>
+          </div>
+          <div class="linha2">
+            <label>Cor <input type="color" data-campo="carimbo.cor"></label>
+            <label>Tamanho <input type="range" min="0.3" max="1.4" step="0.02" data-campo="carimbo.escala" data-num></label>
+          </div>
+          <div class="linha2">
+            <label>Esquerda ↔ direita <input type="range" min="150" max="930" data-campo="carimbo.x" data-num></label>
+            <label>Cima ↕ baixo <input type="range" min="150" max="1200" data-campo="carimbo.y" data-num></label>
+          </div>
+          <label>Inclinação <input type="range" min="-60" max="60" data-campo="carimbo.angulo" data-num></label>
+        </div>
+      </div>
+
+      <div class="camada" data-camada="textos">
+        <label><input type="checkbox"> Quero alterar os textos fixos</label>
+        <div class="painel">
+          <label>Nome <input type="text" data-campo="textos.nome"></label>
+          <label>Faixa rosa de cima <input type="text" data-campo="textos.cargo"></label>
+          <div class="linha2">
+            <label>Faixa do meio <input type="text" data-campo="textos.chamada"></label>
+            <label>…parte em amarelo <input type="text" data-campo="textos.chamada_destaque"></label>
+          </div>
+          <label>Faixa dourada <input type="text" data-campo="textos.preferencia"></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="caixa" id="caixaIA">
+      <details id="detIA">
+        <summary>⚙️ Qual IA usar (e como trocar)</summary>
+        <div class="painel" style="display:grid;padding-left:0">
+          <label>Fornecedor <select id="fornecedor"></select></label>
+          <label id="baseBox" hidden>Endereço da API <input type="url" id="base" placeholder="https://api.openai.com/v1"></label>
+          <label>Chave da API <input type="password" id="chave" autocomplete="off" placeholder="cole aqui"></label>
+          <p class="dica" id="linkChave"></p>
+          <label style="display:flex;gap:8px;align-items:center;color:var(--texto)"><input type="checkbox" id="soGratis"> Mostrar só modelos grátis</label>
+          <button class="btn cinza" type="button" id="carregar">🔄 Carregar lista de modelos</button>
+          <label>Modelo <select id="listaModelos"></select></label>
+          <label>…ou digite o nome do modelo <input type="text" id="modelo" placeholder="ex.: anthropic/claude-sonnet-…"></label>
+          <button class="btn" type="button" id="salvarIA">Salvar</button>
+          <p class="dica">A chave fica salva só neste aparelho. Ela não vai para o site nem para o GitHub.</p>
+        </div>
+        <div class="tutorial">
+          <b>Tutorial: como trocar a IA</b>
+          <ol>
+            <li><b>Mais fácil (recomendado): OpenRouter.</b> Crie conta em openrouter.ai, vá em <i>Keys</i>, crie uma chave e cole acima. Uma chave só serve para Claude, GPT, Gemini e outros.</li>
+            <li><b>Para trocar de modelo:</b> toque em "Carregar lista de modelos", escolha outro na lista e toque em "Salvar". Pronto, o próximo pedido já usa o novo.</li>
+            <li><b>Ficou sem crédito?</b> Marque "Mostrar só modelos grátis", carregue a lista e escolha um modelo com <span class="tag">:free</span> no fim do nome. Eles são mais lentos e às vezes ficam ocupados (erro 429): é só tentar de novo ou escolher outro grátis.</li>
+            <li><b>Outra opção grátis:</b> o Google Gemini tem cota grátis. Crie a chave em aistudio.google.com/apikey, escolha "Google Gemini" em Fornecedor e cole a chave.</li>
+            <li><b>Colocou crédito de novo?</b> Desmarque "só grátis", carregue a lista e volte para o modelo mais forte (o Claude Sonnet é o que eu recomendo). Salve.</li>
+          </ol>
+          <p class="dica">Os botões e as caixinhas das camadas funcionam sempre, mesmo sem IA.</p>
+        </div>
+      </details>
+    </section>
+  </div>
+</main>
+
+<script src="card.js"></script>
+<script src="ia.js"></script>
+<script>
+(function () {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const GALERIA_SITE = [
+    ['pet1', '../fotos/pet1.jpg'], ['pet3', '../fotos/pet3.jpg'], ['pet4', '../fotos/pet4.jpg'],
+    ['pet5', '../fotos/pet5.jpg'], ['pet6', '../fotos/pet6.jpg'], ['pet7', '../fotos/pet7.jpg'], ['enice', '../fotos/enice.jpg']
+  ];
+  const PADRAO = {
+    textos: { nome: 'Enice Moreira', cargo: '✂ Tosadora e Banhista ✂', chamada: 'Não deixe para a', chamada_destaque: 'última hora!', preferencia: 'Preferência para tosadora' },
+    fotos: [{ src: 'pet4', legenda: 'lacinhos', foco: 30 }, { src: 'pet7', legenda: 'fofura', foco: 30 }, { src: 'pet3', legenda: 'tosa caprichada', foco: 25 }],
+    telefone: { numero: '(62) 99238-3143', linha1: 'Agende o horário', linha2: 'do seu pet!' },
+    calendario: { ano: 2026, mes: 12, fechados: [1, 2, 3, 4, 5, 7, 8, 9, 11, 12, 19, 22, 23, 24, 26], a_confirmar: [] },
+    carimbo: { ativo: true, linha1: 'Final de ano', linha2: 'Seu pet merece', cor: '#5A2E12', x: 685, y: 612, angulo: -37, escala: 1 }
+  };
+  const NOMES = { textos: 'Textos fixos', fotos: 'Fotos', telefone: 'Telefone', calendario: 'Calendário', carimbo: 'Carimbo' };
+  const copia = o => JSON.parse(JSON.stringify(o));
+  const ler = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+  const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { aviso('Não consegui salvar no aparelho (memória cheia?).'); } };
+
+  let estado = Object.assign(copia(PADRAO), ler('lp_estado', {}));
+  let uploads = ler('lp_fotos', {});          // id -> dataURL
+  let historico = [];                          // para desfazer
+  let conversa = [];                           // mensagens trocadas com a IA
+  let cfg = Object.assign({ fornecedor: 'openrouter', chave: '', modelo: '', base: '' }, ler('lp_ia', {}));
+  const imgs = {};
+  const canvas = $('#card');
+
+  // ---------- imagens ----------
+  function carregarImg(id, src) {
+    return new Promise(ok => { const i = new Image(); i.onload = () => { imgs[id] = i; ok(); }; i.onerror = () => ok(); i.src = src; });
+  }
+  function galeria() { return [...GALERIA_SITE, ...Object.entries(uploads)]; }
+
+  // ---------- desenhar ----------
+  function desenhar() { Card.render(canvas, estado, imgs); gravar('lp_estado', estado); preencherCampos(); }
+  function mudar(fn) { historico.push(copia(estado)); if (historico.length > 40) historico.shift(); fn(estado); desenhar(); }
+  function liberada(n) { return $(`.camada[data-camada="${n}"] input`).checked; }
+  function liberar(n, sim) {
+    const c = $(`.camada[data-camada="${n}"]`); c.querySelector('input').checked = sim; c.classList.toggle('aberta', sim);
+    if (n === 'calendario') $('#dicaDias').hidden = !sim;
+    gravar('lp_liberadas', Card.ORDEM.filter(liberada));
+  }
+
+  // ---------- campos manuais ----------
+  function pegar(caminho) { return caminho.split('.').reduce((o, k) => o && o[k], estado); }
+  function preencherCampos() {
+    $$('[data-campo]').forEach(el => {
+      if (el === document.activeElement) return;
+      const v = pegar(el.dataset.campo);
+      if (el.type === 'checkbox') el.checked = !!v; else el.value = v == null ? '' : v;
+    });
+    const c = estado.calendario; $('#mes').value = c.ano + '-' + String(c.mes).padStart(2, '0');
+    montarSlots();
+  }
+  $$('[data-campo]').forEach(el => el.addEventListener('input', () => {
+    const [cam, k] = el.dataset.campo.split('.');
+    let v = el.type === 'checkbox' ? el.checked : el.value;
+    if (el.dataset.num !== undefined) v = parseFloat(v);
+    mudar(e => { e[cam][k] = v; });
+  }));
+  $('#mes').addEventListener('change', e => {
+    const [a, m] = e.target.value.split('-').map(Number); if (!a || !m) return;
+    mudar(s => { s.calendario = { ano: a, mes: m, fechados: [], a_confirmar: [] }; });
+  });
+  $('#abrirTodos').onclick = () => mudar(s => { s.calendario.fechados = []; s.calendario.a_confirmar = []; });
+  $('#fecharDomingos').onclick = () => mudar(s => {
+    const c = s.calendario, tot = new Date(c.ano, c.mes, 0).getDate(), f = new Set(c.fechados);
+    for (let d = 1; d <= tot; d++) if (new Date(c.ano, c.mes - 1, d).getDay() === 0) f.add(d);
+    c.fechados = [...f].sort((a, b) => a - b);
+  });
+  canvas.addEventListener('click', ev => {
+    if (!liberada('calendario')) return;
+    const r = canvas.getBoundingClientRect();
+    const dia = Card.diaEm(estado, (ev.clientX - r.left) * Card.W / r.width, (ev.clientY - r.top) * Card.H / r.height);
+    if (!dia) return;
+    mudar(s => {
+      const c = s.calendario, f = new Set(c.fechados), q = new Set(c.a_confirmar);
+      if (f.has(dia)) { f.delete(dia); q.add(dia); } else if (q.has(dia)) q.delete(dia); else f.add(dia);
+      c.fechados = [...f].sort((a, b) => a - b); c.a_confirmar = [...q].sort((a, b) => a - b);
+    });
+  });
+  $$('.camada > label input').forEach(cb => cb.addEventListener('change', () => liberar(cb.closest('.camada').dataset.camada, cb.checked)));
+
+  function montarSlots() {
+    const box = $('#slots'); if (box.contains(document.activeElement)) return;
+    box.innerHTML = '';
+    estado.fotos.forEach((f, i) => {
+      const d = document.createElement('div'); d.className = 'slot';
+      d.innerHTML = `<b>Foto ${i + 1}</b><div class="galeria"></div>
+        <label>Legenda <input type="text" value=""></label>
+        <label>Enquadrar (cima ↕ baixo) <input type="range" min="0" max="100"></label>`;
+      const gal = d.querySelector('.galeria');
+      galeria().forEach(([id, src]) => {
+        const im = document.createElement('img'); im.src = src; im.alt = id; if (id === f.src) im.className = 'sel';
+        im.onclick = () => mudar(s => { s.fotos[i].src = id; });
+        gal.appendChild(im);
+      });
+      const [leg, foco] = d.querySelectorAll('input');
+      leg.value = f.legenda || ''; foco.value = f.foco == null ? 30 : f.foco;
+      leg.oninput = () => mudar(s => { s.fotos[i].legenda = leg.value; });
+      foco.oninput = () => mudar(s => { s.fotos[i].foco = +foco.value; });
+      box.appendChild(d);
+    });
+  }
+  $('#upload').addEventListener('change', async ev => {
+    for (const file of ev.target.files) {
+      const url = await reduzir(file);
+      const id = 'minha' + (Object.keys(uploads).length + 1);
+      uploads[id] = url; await carregarImg(id, url);
+    }
+    gravar('lp_fotos', uploads); ev.target.value = '';
+    Card.esquecer(); montarSlots(); desenhar();
+    aviso('Fotos adicionadas. Toque nelas em "Foto 1/2/3" para usar.');
+  });
+  function reduzir(file) {
+    return new Promise(ok => {
+      const i = new Image(); i.onload = () => {
+        const s = Math.min(1, 900 / Math.max(i.width, i.height)), c = document.createElement('canvas');
+        c.width = Math.round(i.width * s); c.height = Math.round(i.height * s);
+        c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(i.src);
+        ok(c.toDataURL('image/jpeg', .85));
+      };
+      i.src = URL.createObjectURL(file);
+    });
+  }
+
+  // ---------- ações ----------
+  $('#desfazer').onclick = () => { if (!historico.length) return aviso('Nada para desfazer.'); estado = historico.pop(); desenhar(); };
+  $('#padrao').onclick = () => mudar(s => { Object.assign(s, copia(PADRAO)); });
+  function nomeArquivo() { const c = estado.calendario; return `lillopets-${Card.MESES[c.mes - 1].toLowerCase()}-${c.ano}.png`; }
+  function blob() { return new Promise(ok => canvas.toBlob(ok, 'image/png')); }
+  $('#baixar').onclick = async () => {
+    const b = await blob(), a = document.createElement('a');
+    a.href = URL.createObjectURL(b); a.download = nomeArquivo(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  };
+  $('#compartilhar').onclick = async () => {
+    const f = new File([await blob()], nomeArquivo(), { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      try { await navigator.share({ files: [f] }); } catch (e) { }
+    } else { aviso('Este navegador não deixa enviar direto. Use "Baixar imagem" e mande pelo WhatsApp.'); $('#baixar').click(); }
+  };
+
+  // ---------- conversa ----------
+  function bolha(tipo, texto) {
+    const d = document.createElement('div'); d.className = 'msg ' + tipo; d.textContent = texto;
+    $('#log').appendChild(d); $('#log').scrollTop = 1e9; return d;
+  }
+  function aviso(t) { bolha('ia', t); }
+
+  function sistema() {
+    const gal = galeria().map(([id]) => id).join(', ');
+    return `Você ajuda o Wenderson a editar o banner da agenda da Enice Moreira (tosadora, petshop Lillopets) para WhatsApp.
+O banner é feito de CAMADAS independentes. Estado atual (JSON):
+${JSON.stringify(estado)}
+
+Camadas:
+- textos: {nome, cargo, chamada, chamada_destaque, preferencia} (textos fixos do card)
+- fotos: lista de 3 polaroides [{src, legenda, foco}]; src é um destes ids da galeria: ${gal}; foco 0-100 = enquadramento vertical (0 topo).
+- telefone: {numero, linha1, linha2} (botão verde do WhatsApp)
+- calendario: {ano, mes (1-12), fechados: [dias], a_confirmar: [dias]}; dias que não estão em nenhuma lista aparecem como disponíveis.
+- carimbo: {ativo, linha1, linha2, cor (hex), x (150-930), y (150-1200), angulo (-60 a 60), escala (0.3-1.4)}; o card tem 1080x1350, calendário fica à direita (x 368-1052, y 262-1054), fotos à esquerda.
+Camadas LIBERADAS agora: ${Card.ORDEM.filter(liberada).join(', ') || 'nenhuma'}.
+Hoje é ${new Date().toLocaleDateString('pt-BR')}.
+
+Responda SOMENTE com um JSON assim:
+{"resposta": "frase curta em português dizendo o que mudou ou perguntando algo", "mudancas": {"<camada>": {...só os campos que mudam...}}}
+Regras:
+- Mude só o que foi pedido. Não inclua camadas que não mudam.
+- Para fechados e a_confirmar mande a lista FINAL completa.
+- Se mudar o mês e a pessoa não disser os dias, mande fechados: [] e a_confirmar: [].
+- Para fotos mande a lista com objetos {"slot": 1-3, ...campos que mudam}.
+- Pode mudar camadas não liberadas se o pedido pedir; a página pede confirmação.
+- Se não entender, não mude nada e pergunte em "resposta".`;
+  }
+
+  function aplicar(m) {
+    const s = estado;
+    for (const [cam, v] of Object.entries(m || {})) {
+      if (!s[cam] || v == null) continue;
+      if (cam === 'fotos') {
+        (Array.isArray(v) ? v : []).forEach((f, k) => {
+          const i = (f.slot ? f.slot - 1 : k); if (i < 0 || i > 2) return;
+          if (f.src && !galeria().some(g => g[0] === f.src)) delete f.src;
+          ['src', 'legenda', 'foco'].forEach(c => { if (f[c] !== undefined) s.fotos[i][c] = f[c]; });
+        });
+      } else if (cam === 'calendario') {
+        const c = s.calendario, dias = a => [...new Set((a || []).map(Number).filter(d => d >= 1 && d <= 31))].sort((x, y) => x - y);
+        if (v.ano) c.ano = +v.ano; if (v.mes >= 1 && v.mes <= 12) c.mes = +v.mes;
+        if (v.fechados) c.fechados = dias(v.fechados); if (v.a_confirmar) c.a_confirmar = dias(v.a_confirmar);
+      } else {
+        for (const [k, val] of Object.entries(v)) if (k in s[cam]) s[cam][k] = typeof s[cam][k] === 'number' ? +val : val;
+      }
+    }
+  }
+
+  async function enviar() {
+    const t = $('#pedido').value.trim(); if (!t) return;
+    const f = IA.FORNECEDORES[cfg.fornecedor];
+    if (!cfg.chave || !cfg.modelo) { $('#detIA').open = true; $('#caixaIA').scrollIntoView({ behavior: 'smooth' }); return aviso('Primeiro configure a IA aqui embaixo (fornecedor, chave e modelo).'); }
+    $('#pedido').value = ''; bolha('eu', t);
+    conversa.push({ role: 'user', content: t });
+    const espera = bolha('ia', 'Pensando…');
+    try {
+      const txt = await f.conversar(cfg, sistema(), conversa.slice(-12));
+      const j = IA.extrairJson(txt);
+      conversa.push({ role: 'assistant', content: JSON.stringify(j) });
+      espera.textContent = j.resposta || 'Feito.';
+      const muda = j.mudancas || {};
+      const travadas = Object.keys(muda).filter(c => Card.ORDEM.includes(c) && !liberada(c));
+      const livres = Object.fromEntries(Object.entries(muda).filter(([c]) => !travadas.includes(c)));
+      if (Object.keys(livres).length) mudar(() => aplicar(livres));
+      if (travadas.length) {
+        const nomes = travadas.map(c => NOMES[c]).join(', ');
+        const b = document.createElement('button'); b.textContent = `Liberar ${nomes} e aplicar`;
+        const p = document.createElement('div'); p.textContent = `\n🔒 Para isso preciso mexer em: ${nomes} (está travado).`;
+        espera.append(p, b);
+        b.onclick = () => { travadas.forEach(c => liberar(c, true)); mudar(() => aplicar(Object.fromEntries(travadas.map(c => [c, muda[c]])))); b.remove(); p.textContent = '\n✅ Liberado e aplicado.'; };
+      }
+    } catch (e) {
+      conversa.pop(); espera.className = 'msg erro'; espera.textContent = e.message || String(e);
+    }
+  }
+  $('#enviar').onclick = enviar;
+  $('#pedido').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviar(); } });
+
+  // microfone
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  $('#mic').onclick = () => {
+    if (!Rec) return aviso('Este navegador não tem reconhecimento de voz. Use o microfone do teclado do celular na caixa de texto.');
+    if (rec) { rec.stop(); return; }
+    rec = new Rec(); rec.lang = 'pt-BR'; rec.interimResults = true; rec.continuous = false;
+    const antes = $('#pedido').value ? $('#pedido').value + ' ' : '';
+    rec.onresult = e => { $('#pedido').value = antes + [...e.results].map(r => r[0].transcript).join(''); };
+    rec.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') aviso('Microfone: ' + e.error); };
+    rec.onend = () => { $('#mic').classList.remove('gravando'); rec = null; };
+    $('#mic').classList.add('gravando'); rec.start();
+  };
+
+  // exemplos de pedidos (tocar copia para a caixa de texto)
+  [
+    'Muda o calendário para janeiro de 2027 e fecha os dias 1, 2 e todos os domingos.',
+    'Fecha os dias 5, 6 e 7 e libera os dias 17 e 18.',
+    'Deixa os dias 25 e 31 como "a confirmar".',
+    'Abre todos os dias do mês e fecha só os domingos.',
+    'Troca o carimbo para "Últimas vagas" em cima e "do ano" embaixo, em vermelho.',
+    'Deixa o carimbo menor, mais para cima e para a direita, sem tapar os cachorrinhos.',
+    'Tira o carimbo deste mês.',
+    'Coloca um carimbo marrom bem grosso escrito "Final de ano" e "Seu pet merece".',
+    'Troca a foto 2 pela pet5 e escreve "cheirosinho" na legenda.',
+    'Usa as fotos que eu acabei de trazer nas três polaroides, com legendas fofas.',
+    'Muda o telefone para (62) 90000-0000.',
+    'Troca o texto do botão verde para "Agende o banho" e "do seu bebê!".'
+  ].forEach(t => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = t;
+    b.onclick = () => { $('#pedido').value = t; $('#pedido').focus(); };
+    $('#exemplos').appendChild(b);
+  });
+
+  // ---------- configuração da IA ----------
+  let listaCache = [];
+  function montarFornecedores() {
+    $('#fornecedor').innerHTML = Object.entries(IA.FORNECEDORES).map(([k, f]) => `<option value="${k}">${f.nome}</option>`).join('');
+    $('#fornecedor').value = cfg.fornecedor; $('#chave').value = cfg.chave; $('#modelo').value = cfg.modelo; $('#base').value = cfg.base;
+    atualizarFornecedor(false); mostrarEstado();
+  }
+  function atualizarFornecedor(trocou) {
+    const k = $('#fornecedor').value, f = IA.FORNECEDORES[k];
+    $('#baseBox').hidden = k !== 'compativel';
+    $('#linkChave').innerHTML = f.chaveUrl ? `Pegue a chave em <a href="${f.chaveUrl}" target="_blank" rel="noopener">${f.chaveUrl.replace('https://', '')}</a>` : '';
+    if (trocou) { $('#chave').value = (ler('lp_chaves', {})[k]) || ''; $('#modelo').value = ''; $('#listaModelos').innerHTML = ''; listaCache = []; }
+  }
+  function mostrarEstado() {
+    $('#estadoIA').textContent = cfg.chave && cfg.modelo ? `IA: ${cfg.modelo}` : 'IA ainda não configurada (toque em ⚙️ IA).';
+  }
+  function mostrarLista() {
+    const so = $('#soGratis').checked;
+    const l = listaCache.filter(m => !so || m.gratis).sort((a, b) => b.criado - a.criado);
+    $('#listaModelos').replaceChildren(...l.map(m => new Option((m.gratis ? '🆓 ' : '') + m.nome, m.id)));
+    const atual = $('#modelo').value;
+    if (atual && l.some(m => m.id === atual)) $('#listaModelos').value = atual;
+    else { const p = so ? (l[0] && l[0].id) : IA.escolherPadrao(l, IA.FORNECEDORES[$('#fornecedor').value].prefer); if (p) { $('#listaModelos').value = p; $('#modelo').value = p; } }
+  }
+  $('#fornecedor').onchange = () => atualizarFornecedor(true);
+  $('#soGratis').onchange = () => { if (listaCache.length) mostrarLista(); };
+  $('#listaModelos').onchange = e => { $('#modelo').value = e.target.value; };
+  $('#carregar').onclick = async () => {
+    const k = $('#fornecedor').value, c = { ...cfg, fornecedor: k, chave: $('#chave').value.trim(), base: $('#base').value.trim() };
+    $('#carregar').textContent = 'Carregando…';
+    try { listaCache = await IA.FORNECEDORES[k].modelos(c); if (k === 'gemini') listaCache.forEach(m => m.gratis = true); mostrarLista(); }
+    catch (e) { aviso('Lista de modelos: ' + e.message); }
+    $('#carregar').textContent = '🔄 Carregar lista de modelos';
+  };
+  $('#salvarIA').onclick = () => {
+    cfg = { fornecedor: $('#fornecedor').value, chave: $('#chave').value.trim(), modelo: $('#modelo').value.trim(), base: $('#base').value.trim() };
+    const ch = ler('lp_chaves', {}); ch[cfg.fornecedor] = cfg.chave; gravar('lp_chaves', ch);
+    gravar('lp_ia', cfg); mostrarEstado(); aviso('IA salva: ' + (cfg.modelo || '(sem modelo)'));
+  };
+  $('#abrirIA').onclick = () => { $('#detIA').open = true; $('#caixaIA').scrollIntoView({ behavior: 'smooth' }); };
+
+  // ---------- início ----------
+  (async () => {
+    const fontes = ['116px Lobster', '600 42px Fredoka', '700 40px Fredoka', '22px Pacifico', '900 94px Playfair', '800 21px Nunito'];
+    await Promise.all([...fontes.map(f => document.fonts.load(f).catch(() => { })), ...galeria().map(([id, src]) => carregarImg(id, src))]);
+    ler('lp_liberadas', []).forEach(n => liberar(n, true));
+    montarFornecedores(); desenhar();
+    bolha('ia', 'Oi! O card abre do jeito que estava. Marque as camadas que quer mudar e me diga o que fazer, por escrito ou no 🎤. Ex.: "muda para janeiro de 2027 e fecha os domingos".');
+  })();
+})();
+</script>
+</body>
+</html>
